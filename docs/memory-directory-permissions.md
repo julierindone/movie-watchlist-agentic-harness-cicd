@@ -1,6 +1,6 @@
 # Read-only enforcement for `.memory/knowledge/` and `.memory/reference/`
 
-Companion to [memory-architecture.md](./memory-architecture.md), which establishes that
+Companion to [memory-architecture.md](./maybe_need/memory-architecture.md), which establishes that
 Layer 2 (Knowledge Files) and Layer 3 (Indexed Reference Documents) are human-maintained
 and read-only to the agent. This document records **how** that is enforced in this repo,
 and why it deviates from the `chmod -R 444` approach given in Module 2 Lesson 3, Step 2 of
