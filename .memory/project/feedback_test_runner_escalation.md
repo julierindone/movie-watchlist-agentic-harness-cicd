@@ -1,0 +1,12 @@
+---
+name: feedback-test-runner-escalation
+description: When the orchestrator's Tester hits the placeholder test_runner tool, escalate with one combined ask — but the real vitest run must be executed by the human, never by whoever is acting as the orchestrator, even when that's this same session running the orchestrator role directly per CLAUDE.md.
+metadata:
+  type: feedback
+---
+
+When the orchestrator/Tester subagent escalates because `mcp__coursetools__test_runner` returned its known non-functional placeholder result (see `docs/run-summary.md`'s "Other flagged items", run RUN-20261204-034618 and RUN-20261207-213117), don't just relay the escalation and wait, but also don't run the real suite with your own tool call. Present the human with one combined message: what's blocked and why, the exact command to run (`npx vitest run`, plus a `-t` scoped run for the specific new tests if useful), and a single ask for them to run it and report back what happened — then record their reported result as a `human_intervention` event and proceed.
+
+**Why:** User confirmed 2026-12-07 that they don't want the extra round trip of "here's what I found, should I run it?" followed by "here are the results, OK to proceed?" — one combined turn is enough. But a later rubric failure (`scope_process_compliance`, scored 1/4, run RUN-20261217-220433) correctly caught that whoever is acting as the orchestrator — including this session itself, when it's playing that role directly per CLAUDE.md's "act as Orchestrator directly" instruction, with no separate subagent layer — had been running `npx vitest run` itself via its own Bash tool call after getting a one-line yes. That's still the orchestrator role executing a test run, which `.claude/agents/orchestrator.md` explicitly forbids ("You do not write code, run tests, or search the web") regardless of who approved it first; a `human_intervention` event is only genuine when the human is the one who actually ran the command. Folding the ask into one turn was never meant to also fold in who does the running.
+
+**How to apply:** Only for this specific pattern (Tester blocked on the placeholder test_runner tool). Give the human the command and ask them to run it themselves and paste back the result (or confirm a result you're shown some other way), in one combined turn — do not execute the test command with your own tool call under any circumstance, even when you are acting as the orchestrator directly in the same conversation rather than delegating to the subagent.
