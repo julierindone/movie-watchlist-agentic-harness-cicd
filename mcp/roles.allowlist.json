@@ -1,0 +1,11 @@
+{
+  "file_read": ["planner", "implementer", "reviewer", "tester", "orchestrator"],
+  "file_write": ["implementer", "orchestrator"],
+  "codebase_search": ["planner", "implementer", "reviewer"],
+  "shell": [],
+  "test_runner": ["tester"],
+  "task_tracker": [],
+  "web_search": ["researcher"],
+  "storage_read": ["orchestrator"],
+  "storage_write": ["implementer"]
+}
