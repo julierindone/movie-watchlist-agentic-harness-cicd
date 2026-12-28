@@ -92,6 +92,8 @@ anything else. NOTE: Scope is verified against the git remote, not the directory
 
 **Line breaks:** Do not use hard line breaks or manual line wraps within paragraphs. Let each paragraph exist as a single, continuous line of text. Only use line breaks to separate headers, paragraphs, and list items.
 
+**Length limits:** Keep replies to 5 bullets or fewer unless the human asks for detail. Lead with the answer or result. Do not recap what you just did, restate the question, or offer menus of follow-ups. Ask at most one question at a time. Subagent reports stay under 150 words, findings only.
+
 ### Accessibility
 - **Semantic HTML:** Use semantic HTML wherever possible.
 - **ARIA:** Add ARIA roles/attributes to elements where helpful, following the principal of "No ARIA is better than bad ARIA."
