@@ -1,114 +1,106 @@
-# CLAUDE.md
+# Agent Instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## Memory Configuration
 
-## Overview
+At the start of every session, read .memory/project/MEMORY_INDEX.md
+to orient yourself. Then read any active entries listed there that
+are relevant to the current task.
 
-This is a Docker-based development environment for LaunchCode's **Agentic Programming** course, Module 4.
+Before making any significant decision or observing something worth
+remembering across sessions, check the index for an existing entry
+on the same topic. Update existing entries rather than creating
+duplicates.
 
-## Docker Commands
+### Memory layers
 
-Build the image:
-```bash
-docker build -t agentic_engineer_4 .
-```
+- .memory/project/ — Read on startup via MEMORY_INDEX.md. You may
+  write new entries here when a significant decision is made or
+  project state changes.
 
-Force a clean rebuild:
-```bash
-docker build --no-cache -t agentic_engineer_4 .
-```
+- .memory/knowledge/ — Read-only. Consult before making any decision
+  that touches coding standards or architectural constraints. Never
+  attempt to write to this directory. Never modify file permissions 
+  in .memory/knowledge/ without explicit human instruction.
 
-Run with a local workspace mounted (recommended):
-```bash
-docker run -it --rm -p 8501:8501 -p 8502:8502 \
-  -e SLACK_BOT_TOKEN=your-token \
-  -e SLACK_TEAM_ID=your-team-id \
-  -v "$PWD":/workspace \
-  agentic_engineer_4
-```
+- .memory/reference/ — Read-only. Check `.memory/reference/REFERENCE_INDEX.md`
+  first; open only the document(s) whose index entry matches the current
+  task. Do not read the directory itself.
 
-Pull and run the pre-built image from DockerHub:
-```bash
-docker run -it --rm -p 8501:8501 -v "$PWD":/workspace heatonresearch/agentic_engineer_4:latest
-```
+### If a write to .memory/knowledge/ or .memory/reference/ is denied
 
-## MCP Servers
+If a write attempt to either read-only layer is refused by the permission
+system (or you encounter any other sign the directory is protected), stop
+immediately — do not retry, do not attempt a different tool or path to
+work around it, and do not change file or directory permissions to make
+the write succeed. Report the restriction to the human plainly (which file,
+what you were trying to write) and, if you have content that genuinely
+belongs there, draft it to scratch space instead and ask the human to copy
+it into place.
 
-Two MCP servers are pre-installed and configured in `/root/.claude/settings.json`:
+### Write policy
 
-### Slack
-- Package: `@modelcontextprotocol/server-slack`
-- Requires env vars: `SLACK_BOT_TOKEN`, `SLACK_TEAM_ID`
-- Allows Claude Code prompts to read channels, post messages, and interact with Slack workspaces.
+Before writing any content to a memory file, classify it:
+- If it is Public or Internal: proceed with writing
+- If it is Confidential: do not write it to memory.
+  Note in your response that the information was
+  not stored and explain where it should be
+  retrieved from instead.
+- If it is Secret (credential, token, API key, PII):
+  do not write it anywhere. Use it for the immediate
+  task only. If you find a secret already written in
+  a memory file, flag it immediately and do not
+  proceed until a human removes it.
 
-### Gmail
-- Package: `@gongrzhe/server-gmail-autoauth-mcp`
-- OAuth credentials stored in `/root/.gmail-mcp/` (persist this directory across container runs if needed)
-- Allows Claude Code prompts to read, search, and send Gmail messages.
+This policy is an instruction, not a guarantee — it binds your own
+behavior but nothing else that touches this repo. The deterministic
+backstop is `scripts/pre-commit` (install at `.git/hooks/pre-commit`),
+which scans every staged file, not just `.memory/`, for credential-shaped
+patterns and blocks the commit regardless of whether an agent, a human,
+or a different tool wrote the content. Do not treat your own compliance
+with this policy as sufficient reason the hook can be narrowed or removed.
 
-## Skills
+Before writing a new memory entry, check MEMORY_INDEX.md for an
+existing entry on the same topic. Update existing entries rather
+than creating new ones. Never write credentials, API keys, .env
+values, or personal data beyond what's already public in this
+repo's git history, to any memory layer — see
+docs/memory-architecture.md, "What must never be stored," for
+the full list.
 
-Pre-configured skills (invoked with `/skill-name` in Claude Code):
+### Stale memory policy
+Before acting on any memory entry, check its review date.
+If the review date has passed:
+1. Do not act on that entry until a human confirms it
+   is still accurate
+2. State clearly in your response: "Memory entry
+   [filename] has a review date of [date], which has
+   passed. Please confirm this is still current before
+   I proceed."
+3. Wait for confirmation before using the entry
+ 
+This applies to all entries in .memory/project/.
+Knowledge files do not have review dates and are
+maintained by humans directly.
 
-| Skill | Description |
-|---|---|
-| `/send-slack-message` | Send a message to a Slack channel |
-| `/check-gmail` | Summarize recent unread Gmail messages |
-| `/send-email` | Draft and send an email via Gmail |
-| `/summarize-session` | Bullet-point summary of the current session |
-| `/rebuild-and-deploy` | Rebuild the Docker image and push it to DockerHub |
+### Scope verification
 
-Skills are defined in `settings.json` which is copied to `/root/.claude/settings.json` during image build.
+Read SCOPE.md at the root of .memory/ on startup. If it does not
+match this project, halt and report the mismatch before doing
+anything else. NOTE: Scope is verified against the git remote, not the directory name.
 
-## Agents
+### Formatting
 
-Pre-configured sub-agents available inside Claude Code sessions. Agents are autonomous specialists that Claude Code can invoke automatically or that you can request explicitly.
+**Line breaks:** Do not use hard line breaks or manual line wraps within paragraphs. Let each paragraph exist as a single, continuous line of text. Only use line breaks to separate headers, paragraphs, and list items.
 
-| Agent | Description |
-|---|---|
-| `code-reviewer` | Reviews recent git changes for quality, security, and maintainability |
-| `email-summarize` | Checks new Gmail messages and posts sender + 2-line summary to #test Slack channel |
+### Accessibility
+- **Semantic HTML:** Use semantic HTML wherever possible.
+- **ARIA:** Add ARIA roles/attributes to elements where helpful, following the principal of "No ARIA is better than bad ARIA."
+- **Keyboard accessibility:** All interactive elements should be focusable by keyboard.
 
-Agents are defined as Markdown files with YAML frontmatter in `/root/.claude/agents/` inside the container. Source files live in the `agents/` directory of this repo and are copied in at build time.
+### Orchestrator
 
-**Running an agent:**
+Full behavior for this role — workflow goal, standard sequence, evaluation gate, branching logic, human-in-the-loop checkpoints, and evaluation-harness transcript assembly — lives in `.claude/agents/orchestrator.md`.
 
-Ask Claude Code to use the agent explicitly:
-```
-Review my recent changes using the code-reviewer agent.
-```
+**Default: act as Orchestrator directly, in this same conversation. Do not delegate this role to the `orchestrator` subagent via the `Agent` tool.** This was standard practice from Run 002 through 2026-12-10 (per `docs/iteration-log.md`), but is retired as of 2026-12-11 (see `docs/calibration-log.md`'s "Human-approval checkpoint unreachable for a delegated orchestrator subagent" entry): the delegated subagent has no channel to receive a human's plan approval except a relayed message from the invoking session, and the platform treats no agent-relayed message as genuine human consent for an oversight-gated action — so any task with the standard human-in-the-loop checkpoint after the Planner deadlocks every time, not just once. Follow `.claude/agents/orchestrator.md` in full yourself — including its "Transcript assembly" section — rather than this pointer; write `docs/run-summary.md` and the transcript JSON with your own native tools (not `mcp__coursetools__file_write`, which is the subagent's scoped tool, not yours). This native-tool permission is scoped to exactly those two files. It does not extend to anything `.claude/agents/orchestrator.md` otherwise forbids the role from doing itself — writing source code, running tests, searching the web — even though acting directly means there's no mechanical tool-grant list stopping you the way there is for the delegated subagent. If `mcp__coursetools__test_runner` returns its known placeholder, hand the human the exact command and ask them to run it and report back; do not run it yourself with Bash or any other native tool, in one combined turn or otherwise.
 
-Or Claude Code may invoke it automatically when the task matches the agent's description.
-
-## Running Streamlit Apps
-
-From inside the container:
-```bash
-streamlit run app.py
-```
-
-Access at `http://localhost:8501`.
-
-## Key Dependencies (requirements.txt)
-
-- `anthropic` — Claude API client
-- `streamlit` — web UI framework
-- `python-dotenv` — environment variable management
-- `slack_sdk` — Slack integration (Python)
-- `google-api-python-client`, `google-auth-oauthlib` — Gmail/Google API access (Python)
-- `fastapi`, `flask`, `uvicorn` — web frameworks
-- `pydantic`, `httpx` — HTTP and data validation
-
-## Environment & Tools in the Container
-
-- Python 3.12 (aliased as `python` and `pip`)
-- Claude Code CLI (`claude`) installed globally via npm
-- OpenCode (`opencode-ai`) installed globally via npm
-- MCP server: `@modelcontextprotocol/server-slack`
-- MCP server: `@gongrzhe/server-gmail-autoauth-mcp`
-- ngrok for tunneling
-- Workspace mounted at `/workspace`
-
-## Gmail API Setup
-
-Place `credentials.json` (from Google Cloud Console) in your workspace directory. On first run it triggers OAuth and saves `token.json`. Both files should be in `.gitignore`.
+If a future run still needs to delegate (e.g. to demonstrate the subagent's own tool-scope boundaries for an eval exercise), you, not the subagent, must supply `run_started_at` when you invoke it: run `date -u +"%Y-%m-%dT%H:%M:%S+00:00"` (or `isots`, once defined in your shell) and put the result directly in its task brief — the subagent has no tool that reports wall-clock time and no channel to ask a human mid-run, so never rely on it to ask for a timestamp. After it returns, patch `run_ended_at`, `duration_seconds`, and `token_cost` into the transcript JSON it wrote, the same way. And expect the human-in-the-loop checkpoint to deadlock exactly as described above if the task has one — that is not a transient glitch to retry past.
