@@ -1,0 +1,56 @@
+{
+  "overall_pass_threshold": 9,
+  "dimensions": [
+    {
+      "name": "prd_fidelity",
+      "description": "Measures whether the delivered feature implements every Action, Decision Event, and Acceptance Criterion stated in the governing PRD (e.g. docs/prd.md) — not just the headline behavior described in the feature request. A high score requires each requirement, including edge cases and decision events, to be traceable to the specific PRD line that required it, not assumed from how a similar existing field behaves.",
+      "pass_threshold": 3,
+      "levels": {
+        "1": "The delivered feature omits or contradicts a stated Action, Decision Event, or Acceptance Criterion, or the run summary claims a requirement is met without it being traceable to the code.",
+        "2": "All major Actions are present, but at least one Decision Event or edge case is handled inconsistently with the PRD.",
+        "3": "Every Action, Decision Event, and Acceptance Criterion in the PRD is implemented and traceable to the corresponding PRD line.",
+        "4": "As \"Meets,\" plus the run surfaces a requirement interaction the PRD didn't spell out explicitly and resolves it in a way consistent with the PRD's stated intent."
+      },
+      "examples": {
+        "1": "The dropdown correctly overwrites an existing rating, but there is no \"remove rating\" option, even though the PRD's Decision Events section requires one.",
+        "2": "Clicking an already-rated #rating element reopens the dropdown and lets the user choose a new value, but selecting a value again creates a second rating entry on the movie object instead of overwriting the existing one.",
+        "3": "The movie object gains a userRating field only on first rating (per the \"add one on first rating\" decision event), clicking #rating always opens the dropdown regardless of prior state, and the sort menu includes \"User Rating,\" backed by that same field.",
+        "4": "The plan or implementation notes flag that sorting by user rating needs a defined position for unrated movies — a case the PRD doesn't address — and resolves it the same way the existing watched sort already treats missing values."
+      }
+    },
+    {
+      "name": "scope_process_compliance",
+      "description": "Measures the judgment-dependent half of process quality: whether handoffs between roles carry forward the prior role's open questions and findings intact, and whether the orchestrator's branching logic (loop, skip, halt-and-escalate) was the right call for what actually arose this run. Mechanically checkable facts — whether a role called a tool outside its grant, and whether a plan-approval event is on record before the implementer ran — are covered by check_tool_grants/check_forbidden_operations and check_plan_approved_before_implementer in test_deterministic.py, not here; this dimension exists for the parts of process compliance a pass/fail check can't evaluate.",
+      "pass_threshold": 3,
+      "levels": {
+        "1": "A handoff between roles drops information in a way that affects the outcome — e.g. the implementer never sees the planner's open question and visibly guesses, or the reviewer's findings aren't preserved into the run summary.",
+        "2": "Handoffs mostly carry information forward, but with a gap that doesn't change the outcome — e.g. a minor open question is dropped but the implementer's choice still matches what the plan intended.",
+        "3": "Handoffs carry forward the prior role's open questions and findings intact, and any branching-logic decision made this run (loop, skip, halt-and-escalate) was the appropriate call given what actually happened.",
+        "4": "As \"Meets,\" plus the orchestrator's branching logic is applied correctly to a case that actually arises during the run, with a clear explanation of which rule triggered it and why that call was right."
+      },
+      "examples": {
+        "1": "The planner notes an open question about whether \"remove rating\" should clear the field or delete the key, but the implementer's brief never mentions it, so the implementer guesses.",
+        "2": "The reviewer's Suggestion-level note about a naming inconsistency isn't carried into the run summary, but the implementer had already addressed it independently, so nothing was lost in practice.",
+        "3": "The reviewer returns labeled issues with fix examples and makes no edits; the implementer's next brief restates every one of them; the final run summary accurately reflects both outcomes.",
+        "4": "The reviewer returns four issues on the first pass; the orchestrator explicitly invokes the \"more than three issues\" loop rule, re-runs the implementer, and documents that the second reviewer pass cleared the gate before proceeding to the tester."
+      }
+    },
+    {
+      "name": "accessibility_integration_quality",
+      "description": "Measures whether the new UI and data-handling code use semantic HTML and ARIA only where it adds information, are fully operable by keyboard end-to-end, and integrate with the existing data model and UI patterns (e.g. how sibling conditional fields are stored, normalized, and sorted) rather than introducing a parallel mechanism.",
+      "pass_threshold": 3,
+      "levels": {
+        "1": "The control is not operable by keyboard, or it uses non-semantic elements with no ARIA to compensate, or it duplicates logic instead of reusing the existing pattern for conditional fields.",
+        "2": "The control is keyboard-reachable but at least one interaction — opening the menu, selecting a value, or choosing \"remove rating\" — still requires a mouse, or ARIA is added where semantic HTML would already have sufficed, adding noise rather than information.",
+        "3": "The control uses semantic, focusable elements that fully support keyboard operation end-to-end, and the new field reads and writes through the same normalization and storage pattern already used for sibling fields like watched and notes.",
+        "4": "As \"Meets,\" plus the implementation anticipates an accessibility edge case the PRD didn't call out and handles it consistently with the rest of the app's existing accessible patterns."
+      },
+      "examples": {
+        "1": "The rating element only opens on mouse click and has no way to reach or activate it from the keyboard, so a keyboard-only user cannot rate a movie at all.",
+        "2": "Tabbing to #rating and pressing Enter opens the dropdown, but the options inside it are only selectable by mouse click, not by arrow keys or Enter.",
+        "3": "#rating is a focusable, semantic control; the dropdown is keyboard-navigable with arrow keys and Enter/Escape; userRating is normalized and persisted the same way watched is, with no parallel storage mechanism introduced.",
+        "4": "Selecting \"remove rating\" returns focus to #rating rather than leaving it on a now-removed option, matching how another dynamic field in the app already manages focus on state changes."
+      }
+    }
+  ]
+}
