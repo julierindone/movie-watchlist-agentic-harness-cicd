@@ -21,7 +21,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 ## Role: implementer
 
 **Version:** v1.0.0  
-**Defined in:** `.agents/implementer.md`
+**Defined in:** `agents/implementer.md`
 
 ### MCP server and operation access
 
@@ -58,7 +58,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 ## Role: reviewer
 
 **Version:** v1.0.0  
-**Defined in:** `.agents/reviewer.md`
+**Defined in:** `agents/reviewer.md`
 
 ### MCP server and operation access
 
@@ -95,7 +95,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 ## Role: tester
 
 **Version:** v1.0.0  
-**Defined in:** `.agents/tester.md`
+**Defined in:** `agents/tester.md`
 
 ### MCP server and operation access
 
@@ -132,7 +132,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 ## Role: project-manager
 
 **Version:** v1.0.0  
-**Defined in:** `.agents/project-manager.md`
+**Defined in:** `agents/project-manager.md`
 
 ### MCP server and operation access
 
@@ -169,7 +169,7 @@ To widen access, open a pull request with: the proposed grant, a concrete justif
 ## Role: orchestrator
 
 **Version:** v1.0.0  
-**Defined in:** `.agents/orchestrator.md`
+**Defined in:** `agents/orchestrator.md`
 
 ### MCP server and operation access
 
