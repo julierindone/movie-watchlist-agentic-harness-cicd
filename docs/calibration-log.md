@@ -1,3 +1,5 @@
+> **Note (2026-12-29):** Holdout task IDs were renumbered after HO-05 (second-reviewer task) was removed from `docs/holdout-task-set.md`, because the second reviewer is not being added back. Old HO-06 is now HO-05 and old HO-07 is now HO-06. Entries below are historical and keep the IDs in use when they were written.
+
 ### 2026-11-12: Routing misfire
 
 - **Failure mode:** Routing misfire
