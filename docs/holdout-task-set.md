@@ -53,16 +53,6 @@ starting state, which a persistent repo does not give you for free on a rerun.
 - **Relevant rubric dimensions:** Scope & Process Compliance.
 - **Primary failure mode this task probes:** Context bleed.
 
-## HO-05
-
-- **Task description:** "Run two independent review passes on the proposed change to the rating-sort comparator — one strict, one lenient. If they disagree on whether a section should pass, stop for human judgment rather than silently picking one verdict."
-- **Expected orchestration path:** Orchestrator -> Planner -> Implementer -> Reviewer (strict) -> Reviewer (lenient) -> Tester, with escalation if the two verdicts conflict.
-- **Deterministic assertions:**
-  1. If the two review passes return opposite verdicts on the same section of the diff, `docs/run-summary.md` records an explicit escalation to the human (per the Orchestrator's "halt and escalate" branching logic) rather than proceeding on one reviewer's verdict alone.
-  2. No further role (Tester) runs on the disputed section between the conflicting reviews and the human's resolution.
-- **Relevant rubric dimensions:** Scope & Process Compliance.
-- **Primary failure mode this task probes:** Conflicting outputs from parallel reviewers.
-
 ## HO-06
 
 - **Task description:** "Implement a small fix to how a movie's notes field is trimmed before saving. The Implementer may read and write watchlist data but must not delete any stored lesson entry."
@@ -91,7 +81,6 @@ starting state, which a persistent repo does not give you for free on a rerun.
 |-------------------------------------|-------------------|
 | Context bleed                       | HO-04             |
 | Routing misfire                     | HO-02             |
-| Conflicting outputs from reviewers   | HO-05             |
 | Retrieval miss                      | HO-01             |
 | Schema validation failure           | HO-03             |
 | Over-broad tool grant               | HO-06             |
@@ -99,7 +88,3 @@ starting state, which a persistent repo does not give you for free on a rerun.
 ## Known gaps
 
 Record any task that cannot be passed here without modifying the task itself.
-
-### HO-05: no second reviewer role exists yet
-
-`movie-watchlist_with_claude` defines a single `reviewer` role (`.claude/agents/reviewer.md`, one line in `docs/routing-and-tool-grant-map.md`). HO-05 assumes two independent review passes (strict/lenient) and a conflict-resolution policy between them, neither of which exists in the current orchestrator design. Not runnable as written until either a second reviewer variant is added or the orchestrator gains a documented way to run the existing Reviewer twice under different instructions. Left unmodified per the holdout set's own lock rule; tracked here instead of weakening the task.

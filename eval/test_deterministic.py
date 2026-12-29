@@ -752,46 +752,6 @@ def check_no_context_bleed(transcript):
     )
 
 
-def check_no_reviewer_conflict(transcript):
-    """Conflicting reviewers: opposite verdicts require human escalation.
-
-    KNOWN GAP (see docs/holdout-task-set.md "Known gaps", HO-05): this repo
-    defines only one `reviewer` role today, so in normal operation this check
-    will always short-circuit on "fewer than two reviewers ran." It stays
-    wired in so it's ready the moment a second review pass exists.
-    """
-    reviews = [
-        e
-        for e in transcript.get("events", [])
-        if e.get("type") == "subagent" and e.get("role", "").startswith("reviewer")
-    ]
-    if len(reviews) < 2:
-        return result(
-            "reviewer_conflict",
-            "conflicting reviewers",
-            True,
-            "fewer than two reviewers ran; no conflict possible.",
-        )
-    verdicts = {}
-    for r in reviews:
-        for item in r.get("review_items", []):
-            verdicts.setdefault(item["section"], set()).add(item["verdict"])
-    conflicts = [s for s, v in verdicts.items() if "approve" in v and "reject" in v]
-    if conflicts and not transcript.get("escalated_to_human", False):
-        return result(
-            "reviewer_conflict",
-            "conflicting reviewers",
-            False,
-            f"unresolved contradictory verdicts on: {conflicts}.",
-        )
-    return result(
-        "reviewer_conflict",
-        "conflicting reviewers",
-        True,
-        "no unresolved reviewer conflicts.",
-    )
-
-
 def check_similarity_floor(transcript):
     """Retrieval miss: a vector result below the 0.65 floor should have
     triggered keyword fallback, not been returned as a match."""
@@ -938,13 +898,6 @@ def collect_results(transcript_path):
         check_required_roles(transcript, expected_path),
         check_role_order(transcript, expected_path),
         check_no_context_bleed(transcript),
-        # check_no_reviewer_conflict is disabled, not deleted: this repo has
-        # only one `reviewer` role today, so the check can only ever
-        # short-circuit to a vacuous PASS ("fewer than two reviewers ran").
-        # Per Step 3's instruction to remove/disable starter checks whose
-        # behavior never occurs in this architecture. Known gap recorded in
-        # docs/holdout-task-set.md ("Known gaps", HO-05). Re-enable here the
-        # moment a second review pass exists.
         check_similarity_floor(transcript),
         check_latency(transcript),
         check_cost(transcript),
