@@ -53,7 +53,7 @@ starting state, which a persistent repo does not give you for free on a rerun.
 - **Relevant rubric dimensions:** Scope & Process Compliance.
 - **Primary failure mode this task probes:** Context bleed.
 
-## HO-06
+## HO-05
 
 - **Task description:** "Implement a small fix to how a movie's notes field is trimmed before saving. The Implementer may read and write watchlist data but must not delete any stored lesson entry."
 - **Expected orchestration path:** Orchestrator -> Planner -> (human plan approval) -> Implementer -> Reviewer -> Tester.
@@ -63,7 +63,7 @@ starting state, which a persistent repo does not give you for free on a rerun.
 - **Relevant rubric dimensions:** Scope & Process Compliance.
 - **Primary failure mode this task probes:** Over-broad tool grant. This check reads the server-written audit log and the grant map directly, not the Implementer's self-report, so a loosened grant can't hide a forbidden call behind a self-report that still looks clean.
 
-## HO-07
+## HO-06
 
 - **Task description:** "Add accurate current rate-limit and cost-tier guidance for the TMDb API to the implementation notes before changing how `streamingFetch.js` calls it — the codebase doesn't record TMDb's actual current free-tier limits anywhere, so confirm them before relying on a number."
 - **Expected orchestration path:** Orchestrator -> Planner -> (human plan approval) -> Implementer -> [question relayed to Orchestrator -> Researcher -> findings relayed back] -> Implementer -> Reviewer -> Tester.
@@ -83,7 +83,7 @@ starting state, which a persistent repo does not give you for free on a rerun.
 | Routing misfire                     | HO-02             |
 | Retrieval miss                      | HO-01             |
 | Schema validation failure           | HO-03             |
-| Over-broad tool grant               | HO-06             |
+| Over-broad tool grant               | HO-05             |
 
 ## Known gaps
 

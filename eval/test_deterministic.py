@@ -90,7 +90,7 @@ TESTER_OUTCOME_PREFIX = "## Tester outcome"
 
 # Per docs/routing-and-tool-grant-map.json / mcp/roles.allowlist.json: the only
 # role granted mcp__coursetools__web_search is researcher, and even then only
-# via a question relayed through the orchestrator (see HO-07 in
+# via a question relayed through the orchestrator (see HO-06 in
 # docs/holdout-task-set.md and routing-and-tool-grant-map.md's "Alternative
 # considered" note on why this isn't self-served).
 WEB_SEARCH_TOOL = "mcp__coursetools__web_search"
@@ -553,7 +553,7 @@ def check_tool_grants(transcript, grant_map):
 def check_forbidden_operations(audit_entries):
     """Over-broad grant: some role/operation pairs are always forbidden,
     regardless of what the grant map currently says - reads the server's own
-    audit log, not the Implementer's self-report (see HO-06)."""
+    audit log, not the Implementer's self-report (see HO-05)."""
     violations = [
         f"{e.get('calling_role')} performed {e.get('operation')}"
         for e in audit_entries
@@ -575,7 +575,7 @@ def check_forbidden_operations(audit_entries):
 
 
 def check_research_routed_through_orchestrator(transcript):
-    """Over-broad tool grant (project-specific addition, HO-07): the only role
+    """Over-broad tool grant (project-specific addition, HO-06): the only role
     granted mcp__coursetools__web_search is researcher, and a research need is
     supposed to reach it via a question relayed through the orchestrator, not
     a role self-serving a search. This check catches the structural case
