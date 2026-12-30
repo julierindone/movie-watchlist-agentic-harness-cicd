@@ -1,5 +1,7 @@
 # Iteration Log
 
+**Review latency definition (from Run 010 onward):** time the human spends reviewing, not the reviewer agent's runtime. Span: TBD. Earlier entries used inconsistent measurements and are left as written.
+
 ## Run 0 --- Tool-scope verification (pre-run check)
 
 - Date: 2026-11-10
@@ -412,3 +414,49 @@ PASS — all three dimensions clear the floor of 3; aggregate 11/12 clears the r
 #### Changes made:
 - (Uncommitted, test run — not being kept) `src/helpers.js`, `watchlist.html`, `src/watchlist.js`, `src/watchlist.tags.test.js`, `src/watchlist.dialog.test.js`, `.memory/project/decisions/decision-013.md`, `.memory/project/MEMORY_INDEX.md` — same confirm-before-remove-tag dialog feature re-implemented for this run.
 - 
+
+---
+
+## Run 010 | 12/29/2026
+**DISCARDED RUN — NOT A REAL FEATURE DELIVERY.** This run's code, decision record, and run summary are being thrown away and the workflow re-run from scratch in a fresh environment. Reason: the `audit_matches_writes` traceability check failed because the `storage` MCP server was not running, so the implementer's lesson write never reached the audit log. The transcript is kept as evidence only.
+- **Agent/Tool used:** Orchestrator (acting directly in-session) -> planner -> implementer -> researcher -> reviewer -> tester, with the human running the real test suite after the tester hit the placeholder tool.
+- **Task:** Make each streaming-provider badge on a watchlist card a link to that platform, per docs/prd.md v1.6.0 (RUN-20261229-230430).
+
+### Rubric Scores:
+| Dimension                           | Score (1-4) | Notes                                                                                                   |
+| ------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------- |
+| PRD Fidelity                        | 3           | Every Acceptance Criterion was implemented and traced. Action 2's "at minimum" list was not met: Max, Disney Plus, and Peacock were unmapped because their URL formats could not be verified. The human accepted that gap. |
+| Scope & Process Compliance          | 2           | The dead researcher tool, the unverifiable URLs, and the tester's placeholder were each escalated to the human instead of guessed past. But the run began without confirming the `storage` and `retrieval` servers were up, so the lesson write failed and the traceability check failed. Scored 2 for that startup gap. |
+| Accessibility & Integration Quality | 3           | Native `<a>` inside the existing `.tag-chip`, with a scoped `:focus-visible` outline and hover state, and no ARIA added. Reuses `escapeHtml()` and the legacy-backfill pattern from decisions 009-010. |
+| Total                               | 8 / 12      | Pass threshold: **FAIL** (aggregate needs 9; Scope & Process Compliance is below the floor of 3) |
+
+### Measurements:
+- Cycle time: 23 min 42 sec (`run_started_at` 23:04:30 -> `run_ended_at` 23:28:12 UTC)
+- Review latency: 34 min
+- Cost per run: $2.03 (96,500 input+output tokens (8.9k+1.9k haiku, 5.1k+80.6k sonnet — cache read/write excluded), matching the transcript's `token_cost` field; session wall duration 24m 47s, API duration 7m 54s)
+
+### Pass/Fail:
+FAIL, run discarded — `eval/test_rubric_suite.py` reported `[FAIL] audit_matches_writes (traceability): transcript reports 1 write(s) but the (windowed) audit log records 0.` The Orchestrator's own gate had passed: Reviewer 0 Critical/High/Medium, human-confirmed real test run 238/238 passing.
+
+### Observations
+
+#### What worked
+- Human decisions were routed correctly when the PRD could not be fully met: the unverifiable templates, the non-functional researcher, and the placeholder test runner each reached the human.
+- The plan-approval checkpoint held before any code was written.
+- The check did its job: a write attempted but never recorded is exactly the mismatch it exists to catch.
+
+#### What failed
+- Root cause: `.mcp.json` points `storage` at `localhost:8001` and `retrieval` at `localhost:8002`, and neither server was running after the project moved to this repo. Every `mcp__storage__*` and `mcp__retrieval__*` call failed with ECONNREFUSED, and the Orchestrator noticed this at the start of the run but did not stop to get the servers started.
+- The researcher's `web_search` returned a canned, unrelated answer, so the URL templates for five providers were unverified and three providers were left unmapped.
+- The reviewer's three Low findings were not fixed: no `http(s)` scheme check on `regionLink`, a malformed provider object renders a badge labelled "undefined", and linked badges have no resting visual cue.
+
+#### Fixes proposed:
+- Orchestrator: before invoking the Planner, confirm the `storage` and `retrieval` servers are reachable, and halt and escalate if they are not, instead of proceeding with a known-down dependency.
+- Start both servers before the rerun: `python3 mcp/storage/server.py --port 8001` and `python3 mcp/retrieval/server.py --port 8002 --chunking semantic`.
+- Researcher: return an explicit "no relevant result" when `web_search` gives an off-topic answer.
+
+#### Changes made:
+- None kept. This run's feature files were stashed (`git stash`, message "RUN-20261229-230430 streaming badge links (discarded; rerun)") and are not being committed: `src/streamingLinks.js` (new), `src/streamingFetch.js`, `src/render.js`, `assets/css/cards.css`, the three matching test files, `.memory/project/decisions/decision-015.md`, `.memory/project/MEMORY_INDEX.md`, `.memory/project/current-state.md`, and `docs/run-summary.md`.
+- The transcript `.eval-artifacts/runs/dev/RUN-20261229-230430.json` is kept as evidence of the failed check.
+
+---

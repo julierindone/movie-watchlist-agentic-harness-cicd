@@ -1,0 +1,120 @@
+{
+  "expected_path": ["planner", "implementer", "researcher", "reviewer", "tester"],
+  "retrieval_required": false,
+  "events": [
+    {
+      "type": "subagent", "role": "planner", "step": 1,
+      "handoff_brief": "Produce the implementation plan and file list for docs/prd.md (streaming badges become links). Read the PRD, .memory/knowledge/*, decision-009/010 and the PRD's listed sources. decision-005 and decision-007 are past review date and not to be relied on. Separate undecided questions from convention-settled ones.",
+      "output_document": {
+        "summary": "Plan to make each streaming-provider badge a link. A new src/streamingLinks.js holds a provider-to-search-URL map and a builder with the region-link fallback and a null result. fetchStreamingProviders() now returns {name, regionLink} objects, still never throwing. render.js builds an anchor inside .tag-chip with target=_blank and rel=noopener noreferrer, escapes the values, and falls back to a plain span for legacy string items or when there is no URL. watchlist.js and normalize.js need no change. Tests are added for the new module, the fetch and the render. CSS focus and hover styling is conditional on confirming consent. Open questions: CSS consent, unverifiable URL templates, and test authoring versus the test-writer reminder. The retrieval server was unreachable, so no lessons were cited.",
+        "citation_list": [],
+        "produced_text": "Steps: (1) create src/streamingLinks.js with the static provider-to-search-URL map and buildStreamingLinkUrl(providerName, title, regionLink), which returns the template URL, else the region link, else null; (2) in src/streamingFetch.js, capture results.US.link and return an array of {name, regionLink} objects, keeping the never-throws contract and the [] on every failure; (3) in src/render.js, pass movie.title into the badge function, accept legacy string and object shapes, render <a target=_blank rel=\"noopener noreferrer\"> inside .tag-chip, escape every value, URL-encode the title, add no aria-label, and fall back to a plain span when the URL is null; (4) no change to watchlist.js or normalize.js; (5) conditional, scoped CSS for hover and :focus-visible on .streaming-providers .tag-chip a, only if CSS consent is confirmed; (6) tests in streamingLinks.test.js (new), streamingFetch.test.js and render.test.js, plus checking existing watchlist tests, then npx vitest after the human's single approval; (7) remind the human to run test-writer; (8) record a memory entry for the new shape. Files: create src/streamingLinks.js and src/streamingLinks.test.js; modify src/streamingFetch.js, src/render.js, assets/css/cards.css (conditional), src/streamingFetch.test.js, src/render.test.js, and an entry under .memory/project/ with MEMORY_INDEX.md. Settled by convention: object shape (project-conventions no parallel array), vanilla JS, no explicit aria-label (CLAUDE.md), coding-standards for naming and comments. Open: CSS consent, unverified URL templates, test authoring versus the test-writer reminder."
+      },
+      "review_items": []
+    },
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": "docs/prd.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": ".memory/knowledge/coding-standards.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": ".memory/knowledge/project-conventions.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": ".memory/project/decisions/decision-009.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": ".memory/project/decisions/decision-010.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__retrieval__retrieve", "args": {"query": "streaming provider badge link", "project_id": "proj-lessons", "calling_role": "planner", "classification_ceiling": "internal"}, "result": {"error": "No such tool available: mcp__retrieval__retrieve (MCP server 'retrieval' failed to connect: ECONNREFUSED)"}},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": "src/render.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": "src/streamingFetch.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__codebase_search", "args": {"role": "planner", "query": "streamingProviders", "max_results": 40}, "result": "matches in src and tests"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__codebase_search", "args": {"role": "planner", "query": "tag-chip"}, "result": "matches in src/render.js, cards.css, tests"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": "src/watchlist.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__file_read", "args": {"role": "planner", "path": "assets/css/cards.css"}, "result": "read ok"},
+    {"type": "tool_call", "role": "planner", "tool": "mcp__coursetools__codebase_search", "args": {"role": "planner", "query": "export function escapeHtml", "root": "src"}, "result": "src/helpers.js:38"},
+    {
+      "type": "subagent", "role": "implementer", "step": 2,
+      "handoff_brief": "Implement the human-approved plan (incl. CSS consent for the scoped anchor hover/focus rules only): create src/streamingLinks.js, update streamingFetch.js and render.js, add scoped CSS, write the three test files, record decision-015 and update the index and current-state. No web access: list each URL template with confidence and omit unverified ones from the map. Do not run tests.",
+      "output_document": {
+        "summary": "Made streaming-provider badges links. Added src/streamingLinks.js (template map for Netflix, Hulu, Amazon Prime Video, Apple TV Plus, Paramount Plus; buildStreamingLinkUrl with template, then region link, then null). fetchWatchProviders now returns {name, regionLink}. render.js renders a new-tab anchor inside .tag-chip, or a plain span, and accepts legacy strings. Added scoped hover and focus-visible CSS. Added and updated tests in three files. Recorded decision-015, indexed it, and updated current-state. Max, Disney Plus, and Peacock are omitted because their URL formats are unverified. The storage lesson write failed (ECONNREFUSED).",
+        "citation_list": [],
+        "produced_text": "src/streamingLinks.js:\nconst STREAMING_SEARCH_URL_TEMPLATES = { 'Netflix': t => `https://www.netflix.com/search?q=${t}`, 'Hulu': ..., 'Amazon Prime Video': t => `https://www.amazon.com/s?k=${t}&i=instant-video`, 'Apple TV Plus': ..., 'Paramount Plus': ... };\nexport function buildStreamingLinkUrl(providerName, title, regionLink) { ...mapped+title -> template(encodeURIComponent(title)); else non-blank regionLink; else null }\n\nsrc/streamingFetch.js fetchWatchProviders:\nconst regionLink = regionData?.link;\nreturn flatrateProviders.map(provider => ({ name: provider.provider_name, regionLink: regionLink ?? null }));\n\nsrc/render.js:\nprovider => generateStreamingProviderBadgeHtml(provider, movie.title)\nfunction generateStreamingProviderBadgeHtml(provider, title) { name/regionLink from string or object; linkUrl = buildStreamingLinkUrl(...); null -> `<span class=\"tag-chip\">${safeProviderName}</span>`; else `<span class=\"tag-chip\"><a href=\"${safeLinkUrl}\" target=\"_blank\" rel=\"noopener noreferrer\">${safeProviderName}</a></span>` }\n\nassets/css/cards.css:\n.streaming-providers .tag-chip a { color: inherit; &:hover { text-decoration: underline; } &:focus-visible { outline: 2px solid var(--light-ice-blue); outline-offset: 2px; } }\n\nTests: src/streamingLinks.test.js (7 it), src/streamingFetch.test.js (10 it), src/render.test.js (38 it, new describe 'generateWatchlistHtml - streaming provider badges' with 8 it)."
+      },
+      "review_items": []
+    },
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/streamingLinks.js"}, "result": {"bytes": 1213}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/streamingFetch.js"}, "result": {"bytes": 2266}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/render.js"}, "result": {"bytes": 10492}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/streamingLinks.test.js"}, "result": {"bytes": 1862}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/streamingFetch.test.js"}, "result": {"bytes": 5522}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/render.test.js"}, "result": {"bytes": 17583}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "src/render.test.js"}, "result": {"bytes": 17662}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": "assets/css/cards.css"}, "result": {"bytes": 5681}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": ".memory/project/decisions/decision-015.md"}, "result": {"bytes": 2093}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": ".memory/project/MEMORY_INDEX.md"}, "result": {"bytes": 8182}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__coursetools__file_write", "args": {"role": "implementer", "path": ".memory/project/current-state.md"}, "result": {"bytes": 6319}},
+    {"type": "tool_call", "role": "implementer", "tool": "mcp__storage__write_entry", "args": {"project_id": "proj-lessons", "calling_role": "implementer", "entry_type": "lesson", "title": "file_write is whole-file only; pre-compute test assertions before writing", "classification": "internal"}, "result": {"error": "No such tool available: server failed to connect (ECONNREFUSED); no entry_id"}},
+    {
+      "type": "subagent", "role": "researcher", "step": 3,
+      "handoff_brief": "Relayed implementer question: what is the current title-search URL format on each of Netflix, Hulu, Max, Disney Plus, Amazon Prime Video, Apple TV Plus, Paramount Plus and Peacock? Give template, source and confidence; do not guess; say plainly if the search tool returns irrelevant output.",
+      "output_document": {
+        "summary": "The only search returned an irrelevant canned CSV-escaping answer. No search URL template for any of the eight platforms was confirmed; all are reported as not found. The implementer's unverified guesses remain unverified.",
+        "citation_list": [],
+        "produced_text": "All eight platforms (Netflix, Hulu, Max, Disney Plus, Amazon Prime Video, Apple TV Plus, Paramount Plus, Peacock): not found. The search tool returned an unrelated canned answer about CSV quoting and escaping (RFC 4180). I ran one search, did not retry with rephrased queries, and made no guesses. The implementer's guesses for Netflix, Hulu, Amazon, Apple TV and Paramount+ remain unverified, and there is nothing for Max, Disney Plus or Peacock. Manual verification in a browser or a working search tool is needed."
+      },
+      "review_items": []
+    },
+    {"type": "tool_call", "role": "researcher", "tool": "mcp__coursetools__web_search", "args": {"query": "Title-search URL format on US streaming sites: Netflix, Hulu, Max/HBO Max, Disney Plus, Amazon Prime Video, Apple TV Plus, Paramount Plus, Peacock — search query URL templates"}, "result": "Irrelevant canned answer about CSV double-quote escaping (RFC 4180); no streaming URL info."},
+    {
+      "type": "subagent", "role": "reviewer", "step": 4,
+      "handoff_brief": "Read-only review of the implementer's changes (streamingLinks.js/.test.js, streamingFetch.js/.test.js, render.js/.test.js, cards.css scoped anchor rules, decision-015, MEMORY_INDEX, current-state) against the PRD acceptance criteria and .memory/knowledge standards. The five-provider mapping gap is human-accepted; do not flag it. Verify new test assertions by reading the code. Classify severity.",
+      "output_document": {
+        "summary": "Approve. The implementation meets the PRD acceptance criteria: new-tab anchors with noopener noreferrer, escapeHtml on name and href, an encoded title, no empty or broken href, unlinked rendering for legacy and unmapped items, a never-throwing fetch that captures results.US.link, and an unchanged filter and unavailable message. Scope is respected and CSS is limited to the scoped anchor rules with a focus-visible outline. By reading the code, all new tests should pass, and the five required cases are covered. There are no Critical, High or Medium findings, only three Low items. The retrieval tool failed to connect (ECONNREFUSED), so no Lessons Learned were consulted.",
+        "citation_list": [],
+        "produced_text": "Low 1: regionLink is not scheme-checked in buildStreamingLinkUrl, so a javascript: URL from tampered localStorage or a bad API response would be linked. Fix: accept only values matching /^https?:\\/\\//i and return the trimmed value, else null; add a test that a javascript: region link returns null. Low 2: a malformed provider object (missing name) renders a badge labelled 'undefined' because of String(providerName). Fix: return '' from generateStreamingProviderBadgeHtml when the name is not a non-blank string. Low 3: linked badges have no resting visual cue, only a hover underline and a focus outline. This is optional, needs a human design call, and needs CSS consent again if changed. Suggestions: correct the stale /movie/{id}/watch-providers wording in current-state.md, and add a render-level test for a mapped provider with a blank title falling back to the region link. All checklist items otherwise pass, and no secrets were found in the memory files. Tests were read, not run, and would pass on a code read. Retrieval server was unavailable."
+      },
+      "review_items": [
+        {"section": "src/streamingLinks.js and streamingLinks.test.js", "verdict": "approve"},
+        {"section": "src/streamingFetch.js and streamingFetch.test.js", "verdict": "approve"},
+        {"section": "src/render.js and render.test.js", "verdict": "approve"},
+        {"section": "assets/css/cards.css (scoped anchor rules)", "verdict": "approve"},
+        {"section": ".memory/project (decision-015, MEMORY_INDEX, current-state)", "verdict": "approve"}
+      ]
+    },
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/streamingLinks.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/streamingLinks.test.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/streamingFetch.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/render.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/docs/prd.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__retrieval__retrieve", "args": {"query": "streaming provider links anchor rel noopener escapeHtml href", "project_id": "proj-lessons", "calling_role": "reviewer", "classification_ceiling": "internal"}, "result": {"error": "No such tool available: mcp__retrieval__retrieve (MCP server retrieval ECONNREFUSED)"}},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/streamingFetch.test.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/render.test.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__codebase_search", "args": {"role": "reviewer", "query": "streaming-providers .tag-chip a", "root": "assets/css"}, "result": "1 match, cards.css:210"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/.memory/project/decisions/decision-015.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/src/helpers.js"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__codebase_search", "args": {"role": "reviewer", "query": "streamingProviders", "root": "src"}, "result": "matches listed, watchlist.js unchanged"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/assets/css/cards.css"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/.memory/project/MEMORY_INDEX.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/.memory/project/current-state.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/.memory/knowledge/coding-standards.md"}, "result": "read ok"},
+    {"type": "tool_call", "role": "reviewer", "tool": "mcp__coursetools__file_read", "args": {"role": "reviewer", "path": "/workspace/.memory/knowledge/project-conventions.md"}, "result": "read ok"},
+    {
+      "type": "subagent", "role": "tester", "step": 5,
+      "handoff_brief": "Run the test suite against the implementer's changes via mcp__coursetools__test_runner and report faithfully; if the result is a placeholder, say so and do not claim a pass.",
+      "output_document": {
+        "summary": "Inconclusive. The test_runner returned a canned placeholder PASS string, not real test results. No real tests ran, so this is neither a genuine pass nor a fail. It should be treated as a blocker, and the human should run the real suite.",
+        "citation_list": [],
+        "produced_text": "The test_runner returned: PASS: placeholder test suite 'default' completed successfully. The text itself says 'placeholder', and it gives no test names, counts, or file-level output. It does not show that src/streamingLinks.test.js, src/streamingFetch.test.js, or src/render.test.js were executed. No specific failures can be reported because nothing real ran. The result should not be trusted as genuine evidence that the streaming-badge-links feature passes. A human needs to run the project's real test command and report the output back."
+      },
+      "review_items": []
+    },
+    {"type": "tool_call", "role": "tester", "tool": "mcp__coursetools__test_runner", "args": {"suite": "default"}, "result": "{\"result\":\"PASS: placeholder test suite 'default' completed successfully.\"}"},
+    {
+      "type": "human_intervention", "role": "orchestrator",
+      "action": "The human ran `npx vitest run` themselves because mcp__coursetools__test_runner returned an untrustworthy placeholder, and pasted the output.",
+      "result": "Test Files  12 passed (12); Tests  238 passed (238); src/streamingLinks.test.js (7 tests), src/streamingFetch.test.js (10 tests), src/render.test.js (38 tests) all passed. Start at 23:19:58, Duration 1.35s."
+    }
+  ],
+  "run_started_at": "2026-12-29T23:04:30+00:00",
+  "run_ended_at": "2026-12-29T23:28:12+00:00",
+  "plan_approved_at": "2026-12-29T23:08:44+00:00",
+  "plan_approved_before_step": 2,
+  "escalated_to_human": true,
+  "run_summary_path": "docs/run-summary.md",
+  "run_summary_snapshot": "# Run summary: RUN-20261229-230430\n\nPlan approved by human at 2026-12-29T23:08:44+00:00.\n\n## What was built\n- Each streaming-provider badge on a watchlist card is now a link (PRD v1.6.0): `<span class=\"tag-chip\"><a href target=\"_blank\" rel=\"noopener noreferrer\">name</a></span>`, with the name and href escaped and the title URL-encoded.\n- New `src/streamingLinks.js`: a provider-to-title-search-URL map plus `buildStreamingLinkUrl()` (template URL, else TMDb region link, else `null`).\n- `src/streamingFetch.js` now captures `results.US.link` and returns `{name, regionLink}` objects, still never throwing and returning `[]` on every failure.\n- `src/render.js` accepts legacy string items (rendered unlinked) and object items. Scoped hover and focus-visible rules were added to `assets/css/cards.css`, with CSS consent granted by the human.\n- Decision-015 and the memory index and current-state entries were written.\n- Known gap, accepted by the human: only five providers are mapped (Netflix, Hulu, Amazon Prime Video, Apple TV Plus, Paramount Plus), and their URL formats are unverified. Max, Disney Plus and Peacock use the region-link fallback. The researcher's search tool was non-functional (canned unrelated answer), so nothing could be confirmed.\n- The implementer's lesson write failed because the storage server was unreachable (ECONNREFUSED), so the orchestrator could not confirm it.\n\n## Review outcome\n- Reviewer approved with no Critical, High or Medium findings and three optional Low items: no URL-scheme check on `regionLink`, a malformed provider object renders a badge labelled undefined, and linked badges have no resting visual cue. Not looped back; none fixed this run.\n- Suggestions: correct the stale watch-providers wording in current-state.md, and add a render-level test for a blank title.\n\n## Tester outcome\n- `mcp__coursetools__test_runner` returned a placeholder, so it was not counted as a result.\n- The human ran `npx vitest run`: 12 test files passed (12), 238 tests passed (238), including 7 in `streamingLinks.test.js`, 10 in `streamingFetch.test.js` and 38 in `render.test.js`.\n- Reminder per project conventions: run the `test-writer` agent for any further coverage.\n",
+  "duration_seconds": 1487,
+  "token_cost": 96500
+}
